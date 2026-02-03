@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeyondMotion | Automotive Innovation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        :root {
+            --bmw-blue: #0066b1;
+            --bmw-dark-blue: #004a80;
+            --bmw-light-blue: #4d94d1;
+            --bmw-white: #ffffff;
+            --bmw-red: #e4002b;
+            --bmw-black: #000000;
+            --bmw-light-gray: #1a1a1a;
+            --bmw-gray: #666666;
+            --bmw-dark-gray: #333333;
+            --bmw-accent: #e6b220;
+            --beyond-glow: 0 0 20px rgba(255, 255, 255, 0.7);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bmw-black);
+            color: var(--bmw-white);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.5s;
+        }
+
+        nav.scrolled {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 15px 40px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-img {
+            height: 45px;
+            margin-right: 15px;
+            border-radius: 50%;
+            filter: drop-shadow(var(--beyond-glow));
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 26px;
+            color: var(--bmw-white);
+            text-shadow: var(--beyond-glow);
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--bmw-white);
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+            font-size: 16px;
+        }
+
+        .nav-links a:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background: linear-gradient(to right, var(--bmw-blue), var(--bmw-red));
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover:after {
+            width: 100%;
+        }
+
+        /* Hero Section with Video Background */
+        #home {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: -1;
+        }
+
+        .hero-content {
+            z-index: 10;
+            max-width: 800px;
+            padding: 0 20px;
+        }
+
+        .hero-title {
+            font-size: 82px;
+            margin-bottom: 20px;
+            font-weight: 800;
+            color: var(--bmw-white);
+            text-shadow: 0 0 30px rgba(0, 102, 177, 0.8), 0 0 60px rgba(0, 102, 177, 0.6);
+            opacity: 0;
+            transform: translateY(50px);
+            animation: fadeInUp 1s forwards 0.5s;
+            letter-spacing: 2px;
+            position: relative;
+        }
+
+        .hero-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 3px;
+            background: linear-gradient(to right, var(--bmw-blue), var(--bmw-red));
+            border-radius: 2px;
+        }
+
+        .hero-subtitle {
+            font-size: 28px;
+            margin-bottom: 40px;
+            color: var(--bmw-white);
+            font-weight: 300;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: fadeInUp 1s forwards 0.8s;
+            letter-spacing: 1px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .cta-button {
+            display: inline-block;
+            background-color: transparent;
+            color: var(--bmw-white);
+            padding: 18px 45px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 2px solid var(--bmw-blue);
+            opacity: 0;
+            transform: translateY(50px);
+            animation: fadeInUp 1s forwards 1.1s;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+        }
+
+        .cta-button:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .cta-button:hover:before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            background-color: var(--bmw-blue);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 102, 177, 0.4);
+        }
+
+        /* Team Section */
+        #team {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url('team.png') center/cover fixed;
+            padding: 100px 0;
+        }
+
+        .team-container {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .team-title {
+            font-size: 48px;
+            margin-bottom: 80px;
+            color: var(--bmw-white);
+            font-weight: 600;
+            text-shadow: 0 0 20px rgba(0, 102, 177, 0.7);
+        }
+
+        .team-members {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 60px;
+            margin-top: 50px;
+        }
+
+        .member {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--bmw-blue), var(--bmw-red));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: translateY(50px);
+            box-shadow: 0 0 0 0px rgba(0, 102, 177, 0.5);
+            animation: fadeInUp 0.8s forwards;
+        }
+
+        .member.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .member-image {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--bmw-dark-gray);
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .member-info {
+            position: absolute;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 30px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            width: max-content;
+            max-width: 200px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .member:hover .member-info {
+            opacity: 1;
+            bottom: -70px;
+        }
+
+        .member:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 10px rgba(0, 102, 177, 0.3);
+        }
+
+        .member-name {
+            font-weight: 600;
+            color: var(--bmw-white);
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .member-role {
+            font-size: 14px;
+            color: var(--bmw-blue);
+            font-weight: 500;
+        }
+
+        /* About Section */
+        #about {
+            position: relative;
+            padding: 100px 0;
+            background: linear-gradient(to bottom, var(--bmw-black), var(--bmw-light-gray));
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 70px;
+            color: var(--bmw-white);
+            font-size: 48px;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .about-content {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .about-text {
+            flex: 1;
+        }
+
+        .about-text h3 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: var(--bmw-blue);
+        }
+
+        .about-text p {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .about-visual {
+            flex: 1;
+            height: 400px;
+            background: linear-gradient(45deg, var(--bmw-blue), var(--bmw-red));
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .floating-card {
+            position: absolute;
+            width: 200px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-1 {
+            top: 20%;
+            left: 10%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .card-2 {
+            top: 50%;
+            right: 10%;
+            animation: float 6s ease-in-out infinite 2s;
+        }
+
+        .card-3 {
+            bottom: 20%;
+            left: 30%;
+            animation: float 6s ease-in-out infinite 4s;
+        }
+
+        /* BMW M4 Animation Section - ENHANCED */
+        #bmw-animation {
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #2a2a2a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bmw-section-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 50% 30%, rgba(0, 102, 177, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 70% 70%, rgba(228, 0, 43, 0.05) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        .bmw-section-content {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            max-width: 800px;
+            padding: 0 20px;
+            margin-top: -100px;
+        }
+
+        .bmw-title {
+            font-size: 64px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, var(--bmw-blue), var(--bmw-white), var(--bmw-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 20px rgba(0, 102, 177, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .bmw-subtitle {
+            font-size: 24px;
+            font-weight: 300;
+            margin-bottom: 40px;
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .car-specs {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .spec-item {
+            text-align: center;
+        }
+
+        .spec-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--bmw-blue);
+            margin-bottom: 5px;
+        }
+
+        .spec-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .track-container {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(to top, #111 0%, #222 50%, transparent 100%);
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .track {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.8) 25%, 
+                rgba(255, 255, 255, 0.9) 50%, 
+                rgba(255, 255, 255, 0.8) 75%, 
+                transparent 100%);
+            transform: translateY(-50%);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .track-dashes {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            transform: translateY(-50%);
+        }
+
+        .track-dash {
+            position: absolute;
+            width: 20px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        #bmw-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--bmw-white);
+            font-size: 18px;
+            text-align: center;
+            z-index: 4;
+            opacity: 0.9;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .scroll-indicator i {
+            display: block;
+            margin-top: 15px;
+            animation: bounce 2s infinite;
+            font-size: 24px;
+            color: var(--bmw-blue);
+        }
+
+        /* Services Section */
+        #services {
+            padding: 100px 0;
+            background-color: var(--bmw-light-gray);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .service-card {
+            background: linear-gradient(145deg, var(--bmw-dark-gray), var(--bmw-black));
+            border-radius: 15px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.5s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .service-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--bmw-blue), var(--bmw-red));
+        }
+
+        .service-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .service-icon {
+            font-size: 50px;
+            margin-bottom: 25px;
+            color: var(--bmw-blue);
+        }
+
+        .service-card h3 {
+            margin-bottom: 20px;
+            color: var(--bmw-white);
+            font-size: 24px;
+        }
+
+        .service-card p {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Why BMW Section */
+        #why-bmw {
+            padding: 100px 0;
+            background: linear-gradient(to bottom, var(--bmw-light-gray), var(--bmw-black));
+        }
+
+        .reasons-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .reason-card {
+            flex: 1;
+            min-width: 250px;
+            max-width: 350px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.5s;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .reason-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .reason-number {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            background: var(--bmw-blue);
+            color: var(--bmw-white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin: 0 auto 20px;
+        }
+
+        .reason-card h3 {
+            margin-bottom: 15px;
+            color: var(--bmw-white);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--bmw-black);
+            padding: 70px 0 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto 50px;
+            padding: 0 20px;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 20px;
+            color: var(--bmw-blue);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-15px);
+            }
+            60% {
+                transform: translateY(-8px);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 52px;
+            }
+            
+            .hero-subtitle {
+                font-size: 22px;
+            }
+            
+            .bmw-title {
+                font-size: 42px;
+            }
+            
+            .bmw-subtitle {
+                font-size: 18px;
+            }
+            
+            .car-specs {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .about-content {
+                flex-direction: column;
+            }
+            
+            .about-visual {
+                width: 100%;
+            }
+            
+            nav {
+                padding: 15px 20px;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .logo-text {
+                font-size: 22px;
+            }
+            
+            .team-members {
+                gap: 40px;
+            }
+            
+            .member {
+                width: 140px;
+                height: 140px;
+            }
+            
+            .member-image {
+                width: 130px;
+                height: 130px;
+            }
+            
+            .track-container {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="logo">
+            <img src="logo.png" alt="BeyondMotion Logo" class="logo-img">
+            <div class="logo-text">BeyondMotion</div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#team">Our Team</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#services">What We Offer</a></li>
+            <li><a href="#why-bmw">Why BMW</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section with Video Background -->
+    <section id="home" class="parallax">
+        <video class="video-background" autoplay muted loop playsinline>
+            <source src="bmw.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="video-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">BeyondMotion</h1>
+            <h2 class="hero-subtitle">Transcending Automotive Boundaries</h2>
+            <a href="#team" class="cta-button">Explore Our Vision</a>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section id="team">
+        <div class="team-container">
+            <h2 class="team-title">Meet Our Team</h2>
+            <div class="team-members">
+                <div class="member active">
+                    <img src="jarod.png" alt="Jarod Chengan" class="member-image">
+                    <div class="member-info">
+                        <div class="member-name">Jarod Chengan</div>
+                        <div class="member-role">Lead Engineer</div>
+                    </div>
+                </div>
+                <div class="member active">
+                    <img src="lekade.jpg" alt="Lekade Chetty" class="member-image">
+                    <div class="member-info">
+                        <div class="member-name">Lekade Chetty</div>
+                        <div class="member-role">Design Director</div>
+                    </div>
+                </div>
+                <div class="member active">
+                    <img src="keegan.jpg" alt="Keegan Brand" class="member-image">
+                    <div class="member-info">
+                        <div class="member-name">Keegan Brand</div>
+                        <div class="member-role">Tech Innovator</div>
+                    </div>
+                </div>
+                <div class="member active">
+                    <img src="nabeeha.jpg" alt="Nabeeha Mohamed" class="member-image">
+                    <div class="member-info">
+                        <div class="member-name">Nabeeha Mohamed</div>
+                        <div class="member-role">Project Manager</div>
+                    </div>
+                </div>
+                <div class="member active">
+                    <img src="yaasir.jpg" alt="Yaasir Yacoob" class="member-image">
+                    <div class="member-info">
+                        <div class="member-name">Yaasir Yacoob</div>
+                        <div class="member-role">Business Strategist</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BMW M4 Animation Section - ENHANCED -->
+    <section id="bmw-animation">
+        <div class="bmw-section-overlay"></div>
+        <div id="bmw-canvas"></div>
+        <div class="bmw-section-content">
+            <h2 class="bmw-title">BMW M4</h2>
+            <p class="bmw-subtitle">Where Precision Meets Performance</p>
+            <div class="car-specs">
+                <div class="spec-item">
+                    <div class="spec-value">510 HP</div>
+                    <div class="spec-label">Power</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-value">3.7s</div>
+                    <div class="spec-label">0-100 km/h</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-value">305 km/h</div>
+                    <div class="spec-label">Top Speed</div>
+                </div>
+            </div>
+        </div>
+        <div class="track-container">
+            <div class="track"></div>
+            <div class="track-dashes" id="track-dashes"></div>
+        </div>
+        <div class="scroll-indicator">
+            Scroll to Experience the Drive
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about">
+        <div class="container">
+            <h2 class="section-title">About BeyondMotion</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>Driving The Future</h3>
+                    <p>BeyondMotion is a collective of visionary engineers, designers, and innovators dedicated to pushing the boundaries of automotive technology. We combine precision engineering with cutting-edge design to create solutions that transform the driving experience.</p>
+                    <p>Our team brings together diverse expertise from across the automotive and technology sectors, united by a shared passion for innovation and excellence.</p>
+                    <p>We believe that the future of mobility lies at the intersection of performance, sustainability, and digital experience.</p>
+                </div>
+                <div class="about-visual">
+                    <div class="floating-card card-1">
+                        <h4>Innovation</h4>
+                        <p>Pushing boundaries</p>
+                    </div>
+                    <div class="floating-card card-2">
+                        <h4>Precision</h4>
+                        <p>Engineering excellence</p>
+                    </div>
+                    <div class="floating-card card-3">
+                        <h4>Vision</h4>
+                        <p>Future-focused</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services">
+        <div class="container">
+            <h2 class="section-title">What We Have To Offer</h2>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">⚡</div>
+                    <h3>Innovative Solutions</h3>
+                    <p>We develop cutting-edge automotive technologies that enhance performance, safety, and user experience through advanced research and development.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🔧</div>
+                    <h3>Engineering Excellence</h3>
+                    <p>Our team delivers precision engineering with meticulous attention to detail and an unwavering commitment to quality and reliability.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🚀</div>
+                    <h3>Future-Ready Development</h3>
+                    <p>We create solutions that anticipate future trends and adapt to evolving automotive landscapes, ensuring long-term relevance and impact.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why BMW Section -->
+    <section id="why-bmw">
+        <div class="container">
+            <h2 class="section-title">Why We Want To Work With BMW</h2>
+            <div class="reasons-container">
+                <div class="reason-card">
+                    <div class="reason-number">1</div>
+                    <h3>Shared Vision</h3>
+                    <p>BMW's commitment to innovation, quality, and driving pleasure aligns perfectly with our team's values and aspirations for the future of mobility.</p>
+                </div>
+                <div class="reason-card">
+                    <div class="reason-number">2</div>
+                    <h3>Legacy of Excellence</h3>
+                    <p>We're inspired by BMW's rich heritage of engineering excellence and want to contribute to this legacy of automotive innovation.</p>
+                </div>
+                <div class="reason-card">
+                    <div class="reason-number">3</div>
+                    <h3>Innovation Ecosystem</h3>
+                    <p>BMW provides the perfect environment for collaboration and pushing technological boundaries with like-minded innovators.</p>
+                </div>
+                <div class="reason-card">
+                    <div class="reason-number">4</div>
+                    <h3>Global Impact</h3>
+                    <p>Working with BMW allows us to create solutions with worldwide reach and meaningful impact on the future of transportation.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>BeyondMotion</h3>
+                <p>Transcending boundaries in automotive technology with visionary thinking and precision execution.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>Email: vision@beyondmotion.com</p>
+                <p>Phone: +27 12 345 6789</p>
+                <p>Location: Johannesburg, SA</p>
+            </div>
+            <div class="footer-section">
+                <h3>Connect</h3>
+                <p><a href="#home" style="color: #fff;">Home</a></p>
+                <p><a href="#team" style="color: #fff;">Our Team</a></p>
+                <p><a href="#services" style="color: #fff;">Our Services</a></p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 BeyondMotion. Transcending Boundaries.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+        
+        // Team section animation
+        const teamObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const members = document.querySelectorAll('.member');
+                    members.forEach((member, index) => {
+                        setTimeout(() => {
+                            member.classList.add('active');
+                        }, index * 300);
+                    });
+                }
+            });
+        }, { threshold: 0.3 });
+
+        teamObserver.observe(document.getElementById('team'));
+
+        // Initialize other animations
+        window.onload = function() {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.service-card, .reason-card').forEach(el => {
+                el.style.opacity = 0;
+                el.style.transform = 'translateY(30px)';
+                el.style.transition = 'opacity 0.5s, transform 0.5s';
+                observer.observe(el);
+            });
+        };
+
+        // Create track dashes
+        function createTrackDashes() {
+            const trackDashes = document.getElementById('track-dashes');
+            const dashCount = Math.ceil(window.innerWidth / 30);
+            
+            for (let i = 0; i < dashCount; i++) {
+                const dash = document.createElement('div');
+                dash.className = 'track-dash';
+                dash.style.left = (i * 30) + 'px';
+                dash.style.opacity = Math.random() * 0.7 + 0.3;
+                trackDashes.appendChild(dash);
+            }
+        }
+
+        // BMW M4 Animation with Three.js - ENHANCED
+        let scene, camera, renderer, car;
+        let isAnimating = false;
+        let scrollProgress = 0;
+
+        function createBMWCar() {
+            // Main car body - BMW M4 inspired shape
+            const carGroup = new THREE.Group();
+            
+            // Body - more aerodynamic shape
+            const bodyGeometry = new THREE.BoxGeometry(4, 1.2, 2);
+            const bodyMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x0066b1,
+                shininess: 120,
+                specular: 0x666666,
+                metalness: 0.7,
+                roughness: 0.3
+            });
+            const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+            body.position.y = 0.6;
+            carGroup.add(body);
+            
+            // Roof - BMW style
+            const roofGeometry = new THREE.BoxGeometry(2.8, 0.8, 1.8);
+            const roofMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x111111,
+                shininess: 80,
+                specular: 0x444444
+            });
+            const roof = new THREE.Mesh(roofGeometry, roofMaterial);
+            roof.position.set(0, 1.4, 0);
+            carGroup.add(roof);
+            
+            // Hood - extended front
+            const hoodGeometry = new THREE.BoxGeometry(1.2, 0.3, 2.2);
+            const hoodMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x0066b1,
+                shininess: 120,
+                specular: 0x666666
+            });
+            const hood = new THREE.Mesh(hoodGeometry, hoodMaterial);
+            hood.position.set(-1.4, 0.9, 0);
+            carGroup.add(hood);
+            
+            // Trunk - rear extension
+            const trunkGeometry = new THREE.BoxGeometry(1, 0.4, 2);
+            const trunkMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x0066b1,
+                shininess: 120,
+                specular: 0x666666
+            });
+            const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+            trunk.position.set(1.5, 0.8, 0);
+            carGroup.add(trunk);
+            
+            // Wheels - BMW style with detailed rims
+            const wheelGeometry = new THREE.CylinderGeometry(0.6, 0.6, 0.4, 24);
+            const wheelMaterial = new THREE.MeshPhongMaterial({ color: 0x222222 });
+            
+            const rimGeometry = new THREE.CylinderGeometry(0.4, 0.6, 0.1, 24);
+            const rimMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xcccccc,
+                shininess: 150,
+                specular: 0xffffff
+            });
+            
+            const wheelPositions = [
+                [-1.2, 0.6, 1.1],   // front left
+                [-1.2, 0.6, -1.1],  // front right
+                [1.2, 0.6, 1.1],    // rear left  
+                [1.2, 0.6, -1.1]    // rear right
+            ];
+            
+            wheelPositions.forEach((pos, index) => {
+                const wheel = new THREE.Mesh(wheelGeometry, wheelMaterial);
+                wheel.rotation.z = Math.PI / 2;
+                wheel.position.set(pos[0], pos[1], pos[2]);
+                carGroup.add(wheel);
+                
+                const rim = new THREE.Mesh(rimGeometry, rimMaterial);
+                rim.rotation.z = Math.PI / 2;
+                rim.position.set(pos[0], pos[1], pos[2]);
+                carGroup.add(rim);
+            });
+            
+            // Headlights - BMW signature
+            const headlightGeometry = new THREE.BoxGeometry(0.3, 0.2, 0.8);
+            const headlightMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xffffff,
+                emissive: 0xffff88,
+                emissiveIntensity: 0.3,
+                shininess: 100
+            });
+            
+            const headlightLeft = new THREE.Mesh(headlightGeometry, headlightMaterial);
+            headlightLeft.position.set(-1.9, 0.8, 0.8);
+            carGroup.add(headlightLeft);
+            
+            const headlightRight = new THREE.Mesh(headlightGeometry, headlightMaterial);
+            headlightRight.position.set(-1.9, 0.8, -0.8);
+            carGroup.add(headlightRight);
+            
+            // Taillights
+            const taillightGeometry = new THREE.BoxGeometry(0.3, 0.2, 0.8);
+            const taillightMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xff0000,
+                emissive: 0xff3333,
+                emissiveIntensity: 0.2,
+                shininess: 80
+            });
+            
+            const taillightLeft = new THREE.Mesh(taillightGeometry, taillightMaterial);
+            taillightLeft.position.set(2.2, 0.8, 0.8);
+            carGroup.add(taillightLeft);
+            
+            const taillightRight = new THREE.Mesh(taillightGeometry, taillightMaterial);
+            taillightRight.position.set(2.2, 0.8, -0.8);
+            carGroup.add(taillightRight);
+            
+            // BMW grille (simplified)
+            const grilleGeometry = new THREE.BoxGeometry(0.8, 0.6, 0.1);
+            const grilleMaterial = new THREE.MeshPhongMaterial({ color: 0x333333 });
+            const grille = new THREE.Mesh(grilleGeometry, grilleMaterial);
+            grille.position.set(-1.8, 0.5, 0);
+            carGroup.add(grille);
+            
+            return carGroup;
+        }
+
+        function initBMWAnimation() {
+            // Create track dashes
+            createTrackDashes();
+            
+            // Set up the scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a0a);
+
+            // Set up the camera
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
+            camera.position.set(0, 8, 20);
+            camera.lookAt(0, 2, 0);
+
+            // Set up the renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+            document.getElementById('bmw-canvas').appendChild(renderer.domElement);
+
+            // Add lighting - more dramatic for BMW
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+            directionalLight.position.set(10, 20, 15);
+            directionalLight.castShadow = true;
+            directionalLight.shadow.mapSize.width = 2048;
+            directionalLight.shadow.mapSize.height = 2048;
+            scene.add(directionalLight);
+
+            // Back lighting for rim highlights
+            const backLight = new THREE.DirectionalLight(0x4d94d1, 0.8);
+            backLight.position.set(-10, 10, -10);
+            scene.add(backLight);
+
+            // Create BMW car
+            car = createBMWCar();
+            car.position.y = 0.6;
+            car.position.x = -25; // Start further off-screen
+            scene.add(car);
+
+            // Enhanced ground plane with track lines
+            const groundGeometry = new THREE.PlaneGeometry(200, 100);
+            const groundMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x111111,
+                shininess: 30
+            });
+            const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.y = 0;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // Add track lines on ground
+            const trackLineGeometry = new THREE.BoxGeometry(200, 0.1, 0.02);
+            const trackLineMaterial = new THREE.MeshBasicMaterial({ color: 0x444444 });
+            
+            const leftLine = new THREE.Mesh(trackLineGeometry, trackLineMaterial);
+            leftLine.position.set(0, 0.01, 2);
+            scene.add(leftLine);
+            
+            const rightLine = new THREE.Mesh(trackLineGeometry, trackLineMaterial);
+            rightLine.position.set(0, 0.01, -2);
+            scene.add(rightLine);
+
+            // Handle window resize
+            window.addEventListener('resize', onWindowResize, false);
+
+            // Start animation loop
+            animate();
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Rotate wheels when car is moving
+            if (isAnimating) {
+                const wheelSpeed = 0.15;
+                // Rotate all wheel and rim meshes
+                car.children.forEach((child, index) => {
+                    // Wheels are at indices 4-7 (after body, roof, hood, trunk)
+                    if (index >= 4 && index <= 11) { // 4 wheels + 4 rims
+                        if (child.geometry && child.geometry.parameters) {
+                            child.rotation.x += wheelSpeed;
+                        }
+                    }
+                });
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // Enhanced scroll handling
+        function handleScroll() {
+            const bmwSection = document.getElementById('bmw-animation');
+            const bmwRect = bmwSection.getBoundingClientRect();
+            const windowHeight = window.innerHeight;
+            
+            // Check if BMW section is in viewport (with buffer)
+            const isVisible = bmwRect.top <= windowHeight + 200 && bmwRect.bottom >= -200;
+            
+            if (isVisible) {
+                const sectionTop = bmwSection.offsetTop;
+                const sectionHeight = bmwSection.offsetHeight;
+                
+                // Calculate scroll progress with smoother mapping
+                const scrollIntoSection = window.scrollY - sectionTop + windowHeight * 0.7;
+                scrollProgress = Math.min(Math.max(scrollIntoSection / (sectionHeight * 1.2), 0), 1);
+                
+                // Map to car position (-25 to 25 for full screen traversal)
+                const targetX = -25 + (scrollProgress * 50);
+                car.position.x = targetX;
+                
+                // Dynamic camera - closer when car is centered
+                const distance = Math.abs(targetX);
+                const cameraZ = Math.max(15, 25 - (25 - distance) * 0.3);
+                camera.position.set(targetX * 0.3, 8, cameraZ);
+                camera.lookAt(targetX, 2, 0);
+                
+                isAnimating = true;
+            } else {
+                isAnimating = false;
+            }
+        }
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('load', initBMWAnimation);
+    </script>
+</body>
+</html>
+
